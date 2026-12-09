@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>抖音测评赛道 10W+ 爆款选题分析看板</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --secondary: #f0f2f5;
+      --border: #e2e6ec;
+      --fg: #111827;
+      --muted: #6b7280;
+      --primary: #111827;
+      --primary-fg: #ffffff;
+      --link: #2563eb;
+      --c1: #2563eb;
+      --c2: #ea580c;
+      --c3: #059669;
+      --c4: #7c3aed;
+      --c5: #db2777;
+      --c6: #0891b2;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    [data-theme="dark"] {
+      --bg: #0d1117;
+      --card: #161b22;
+      --secondary: #21262d;
+      --border: #30363d;
+      --fg: #f0f6fc;
+      --muted: #8b949e;
+      --primary: #f0f6fc;
+      --primary-fg: #0d1117;
+      --link: #58a6ff;
+      --c1: #58a6ff;
+      --c2: #fb923c;
+      --c3: #34d399;
+      --c4: #a78bfa;
+      --c5: #f472b6;
+      --c6: #22d3ee;
+      --shadow: none;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--secondary);
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+    .muted { color: var(--muted); }
+    .text-xs { font-size: 12px; }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    h2 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    button, select, input {
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      cursor: pointer;
+      font-weight: 500;
+      transition: opacity 0.15s, background 0.15s;
+    }
+    .btn:hover { opacity: 0.88; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 4px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .scatter-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .tooltip-box {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: var(--secondary);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+    .proto-btn {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--fg);
+      cursor: pointer;
+    }
+    .proto-btn:hover { background: var(--secondary); }
+    .proto-btn.active {
+      background: var(--secondary);
+      border-color: var(--c1);
+    }
+    .proto-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+    .bar-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--secondary);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    select, input[type="text"] {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      outline: none;
+    }
+    input[type="text"] { width: 230px; }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+    }
+    th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 12px 8px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 13px;
+    }
+    tr:hover td { background: var(--secondary); }
+    .num {
+      text-align: right;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .title-link {
+      color: var(--fg);
+      font-weight: 500;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .hot-metric {
+      font-weight: 700;
+      color: var(--c2);
+    }
+    .collect-metric {
+      font-weight: 700;
+      color: var(--c3);
+    }
+    .ideas-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .idea-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .idea-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin: 8px 0 6px;
+      line-height: 1.45;
+    }
+    .idea-meta {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .hidden { display: none !important; }
+    footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Mobile cards fallback for narrow screens */
+    .mobile-cards { display: none; }
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+      .ideas-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 14px 12px 36px; }
+      h1 { font-size: 19px; }
+      .kpi-val { font-size: 20px; }
+      .ideas-grid { grid-template-columns: 1fr; }
+      input[type="text"] { width: 100%; }
+      .table-wrap { display: none; }
+      .mobile-cards { display: flex; flex-direction: column; gap: 10px; }
+      .m-card {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+        background: var(--bg);
+      }
+      .m-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin-top: 10px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border);
+        font-size: 12px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="badge-row">
+          <span class="pill">TikHub 实时采集</span>
+          <span class="text-xs muted">2026-09-10 至 2026-12-09（近 90 天）· 点赞 ≥ 10W</span>
+        </div>
+        <h1>抖音测评赛道 10W+ 爆款选题分析看板</h1>
+        <div class="text-xs muted">对标博主：老爸评测（2359万粉） &amp; 亿点点不一样（965万粉） · 目标赛道：测评类博主</div>
+      </div>
+      <div class="header-actions">
+        <button id="tab-overview" class="btn btn-primary" onclick="switchTab('overview')">爆款选题库 (17)</button>
+        <button id="tab-ideas" class="btn" onclick="switchTab('ideas')">新选题创意 (15)</button>
+        <button id="theme-btn" class="btn" onclick="toggleTheme()" title="切换浅色/深色主题">🌙 深色</button>
+      </div>
+    </header>
+
+    <!-- KPI Row -->
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="text-xs muted">10W+ 爆款 / 近90天总发片</div>
+        <div class="kpi-val">17 <span class="text-xs muted" style="font-weight:400">/ 52 条</span></div>
+        <div class="text-xs muted">老爸评测 9/44 (20.5%) · 亿点点 8/8 (100%)</div>
+      </div>
+      <div class="card">
+        <div class="text-xs muted">亿点点不一样 · 点赞中位数</div>
+        <div class="kpi-val" style="color:var(--c1)">174.1W</div>
+        <div class="text-xs muted">最高 353.3W · 约 11 天 1 条精品实验</div>
+      </div>
+      <div class="card">
+        <div class="text-xs muted">老爸评测 · 最高转赞比</div>
+        <div class="kpi-val" style="color:var(--c2)">148.7%</div>
+        <div class="text-xs muted">复测 / 健身房 / 酒店暗访均破 115%</div>
+      </div>
+      <div class="card">
+        <div class="text-xs muted">全场最高藏赞比（实用避坑）</div>
+        <div class="kpi-val" style="color:var(--c3)">42.4%</div>
+        <div class="text-xs muted">菜市场挑菜 75秒短视频 · 收藏 11.3W</div>
+      </div>
+    </section>
+
+    <!-- TAB 1 -->
+    <main id="view-overview">
+      <section class="charts-grid">
+        <div class="card">
+          <div class="chart-header">
+            <div>
+              <h2>社交货币矩阵：转赞比 vs 藏赞比</h2>
+              <div class="text-xs muted">气泡大小 = 点赞规模 · 悬停或点击气泡查看爆款详情</div>
+            </div>
+            <div class="legend">
+              <span><span class="dot" style="background:var(--c1)"></span>亿点点不一样</span>
+              <span><span class="dot" style="background:var(--c2)"></span>老爸评测</span>
+            </div>
+          </div>
+          <div class="scatter-wrap">
+            <div id="scatter-container" style="min-width:440px;"></div>
+          </div>
+          <div id="scatter-tooltip" class="tooltip-box">
+            悬停或点击任意气泡，查看该爆款的转赞比、藏赞比与完整标题。
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="chart-header">
+            <div>
+              <h2>爆款选题原型分布（17 条）</h2>
+              <div class="text-xs muted">点击任意原型可筛选下方列表</div>
+            </div>
+          </div>
+          <div id="prototype-bars"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="controls">
+          <div class="controls-group">
+            <select id="filter-creator" onchange="renderTable()">
+              <option value="all">全部博主 (17)</option>
+              <option value="亿点点不一样">亿点点不一样 (8)</option>
+              <option value="老爸评测">老爸评测 (9)</option>
+            </select>
+            <select id="filter-proto" onchange="renderTable()">
+              <option value="all">全部选题原型</option>
+            </select>
+            <select id="sort-by" onchange="renderTable()">
+              <option value="digg_count">按点赞数降序</option>
+              <option value="share_ratio">按转赞比降序（裂变力）</option>
+              <option value="collect_ratio">按藏赞比降序（实用性）</option>
+              <option value="share_count">按转发数降序</option>
+              <option value="collect_count">按收藏数降序</option>
+              <option value="comment_count">按评论数降序</option>
+              <option value="publish_date">按发布时间最新</option>
+            </select>
+          </div>
+          <div class="controls-group">
+            <input id="search-input" type="text" oninput="renderTable()" placeholder="搜索标题、关键词或标签..." />
+            <button class="btn" onclick="resetFilters()">重置</button>
+          </div>
+        </div>
+
+        <div class="text-xs muted" style="display:flex;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+          <span id="result-count">当前显示 17 条 10W+ 爆款选题</span>
+          <span>转赞比 = 转发/点赞 · 藏赞比 = 收藏/点赞</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>博主 / 原型</th>
+                <th>标题与文案</th>
+                <th>发布时间</th>
+                <th class="num">点赞</th>
+                <th class="num">评论</th>
+                <th class="num">收藏 (藏赞比)</th>
+                <th class="num">转发 (转赞比)</th>
+              </tr>
+            </thead>
+            <tbody id="topics-tbody"></tbody>
+          </table>
+        </div>
+        <div id="mobile-cards" class="mobile-cards"></div>
+      </section>
+    </main>
+
+    <!-- TAB 2 -->
+    <main id="view-ideas" class="hidden">
+      <div class="card" style="margin-bottom:16px;">
+        <div class="controls" style="margin-bottom:0;">
+          <div>
+            <h2>面向新测评类博主的 15 个高潜力迭代选题</h2>
+            <div class="text-xs muted">基于 17 条 10W+ 爆款 + 35 条低播对照样本提炼，去掉高门槛大制作，保留核心传播杠杆</div>
+          </div>
+          <div class="controls-group">
+            <select id="idea-cost-filter" onchange="renderIdeas()">
+              <option value="all">全部拍摄门槛</option>
+              <option value="低成本">低成本（手机+百元道具）</option>
+              <option value="中等成本">中等成本（检测试纸/送检）</option>
+              <option value="长周期">长周期（7-14天实测）</option>
+            </select>
+            <select id="idea-lever-filter" onchange="renderIdeas()">
+              <option value="all">全部核心杠杆</option>
+              <option value="高转发裂变">高转发裂变</option>
+              <option value="高收藏实用">高收藏实用</option>
+              <option value="高评论争议">高评论争议</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div id="ideas-grid" class="ideas-grid"></div>
+    </main>
+
+    <footer>
+      <span>数据来源：TikHub 抖音公开数据接口 · 采集时间：2026-12-09 12:49 UTC+8</span>
+      <span>支持手机微信 / 电脑浏览器直接访问</span>
+    </footer>
+  </div>
+
+  <script>
+    const TOPICS = [
+      { creator: "亿点点不一样", publish_date: "2026-10-23 17:00", digg_count: 3533250, comment_count: 25080, collect_count: 183708, share_count: 403924, duration_sec: 383, prototype: "感官体验/猎奇科普", desc: "人工耳蜗里的声音，到底是什么样的？#听障人士 #人工耳蜗 #声音 #科普 #听力障碍", share_url: "https://www.douyin.com/video/7699752982170111274" },
+      { creator: "亿点点不一样", publish_date: "2026-10-16 16:30", digg_count: 2225647, comment_count: 79498, collect_count: 205646, share_count: 1691558, duration_sec: 564, prototype: "极限实拍/健康警示", desc: "肾里长的石头，医生是怎么取出来的？*本期视频包含真实手术及人体内部画面，请酌情观看！拍摄在专业人士指导下进行，视频内容仅供科普参考，如有医疗需求，请遵医嘱#走进生命医线 #健康 #科普 #科学 #医疗", share_url: "https://www.douyin.com/video/7697172734509468966" },
+      { creator: "亿点点不一样", publish_date: "2026-09-12 11:00", digg_count: 1775212, comment_count: 26095, collect_count: 161745, share_count: 735492, duration_sec: 701, prototype: "真人对照实验", desc: "高糖VS戒糖14天！真的差别很大吗？*非严谨实验，仅供参考#健康#饮食#科普#蚂蚁阿福#全国一起减重一亿斤", share_url: "https://www.douyin.com/video/7684274138915032363" },
+      { creator: "亿点点不一样", publish_date: "2026-09-19 17:00", digg_count: 1741184, comment_count: 9608, collect_count: 82580, share_count: 203970, duration_sec: 858, prototype: "感官体验/猎奇科普", desc: "我们拍到了大翅鲸！*本次拍摄已取得相关许可，在专业人士指导下进行#科普 #科学 #知识 #鲸鱼 #世界之最科学漫游指南", share_url: "https://www.douyin.com/video/7687123530164620580" },
+      { creator: "亿点点不一样", publish_date: "2026-09-29 17:00", digg_count: 1099252, comment_count: 11681, collect_count: 52783, share_count: 437485, duration_sec: 202, prototype: "公共场景卫生实测", desc: "泳池里究竟有多少尿？#游泳 #泳池 #健康 #卫生 #安全", share_url: "https://www.douyin.com/video/7690803867226737966" },
+      { creator: "亿点点不一样", publish_date: "2026-10-10 11:01", digg_count: 814014, comment_count: 5013, collect_count: 44819, share_count: 76030, duration_sec: 290, prototype: "感官体验/猎奇科普", desc: "一根头发认亲？亲子鉴定是怎么做的？#亲子鉴定 #DNA #科学 #科普 #遗传学", share_url: "https://www.douyin.com/video/7694858295823191332" },
+      { creator: "亿点点不一样", publish_date: "2026-11-06 17:00", digg_count: 684696, comment_count: 4773, collect_count: 96831, share_count: 75541, duration_sec: 223, prototype: "实用技能/避坑教程", desc: "转球好学吗？三分钟教会你万物皆可转！#转球 #技巧 #娱乐 #技能 #冷知识", share_url: "https://www.douyin.com/video/7704936315892124955" },
+      { creator: "亿点点不一样", publish_date: "2026-11-20 17:00", digg_count: 448755, comment_count: 10522, collect_count: 44750, share_count: 249986, duration_sec: 464, prototype: "反常识/家庭隐患", desc: "长辈泡的“药酒”，里面到底有什么？*本期节目包含蛇类与其他动物泡制酒的相关画面，可能引起不适。节目中“药酒”仅为养殖科普样本展示，请遵纪守法，保护野生动物。#科普 #科学 #知识 #养生 #健康", share_url: "https://www.douyin.com/video/7710142010744753462" },
+      { creator: "老爸评测", publish_date: "2026-11-17 09:55", digg_count: 267311, comment_count: 1587, collect_count: 113420, share_count: 174035, duration_sec: 75, prototype: "实用技能/避坑教程", desc: "厨房小白勇闯菜市场，学会这几招少踩大半坑！ #挑蔬菜 #青年大学习 #食安科普达人计划 #00后 #老爸评测", share_url: "https://www.douyin.com/video/7708953091663580435" },
+      { creator: "老爸评测", publish_date: "2026-12-01 06:00", digg_count: 260394, comment_count: 16749, collect_count: 40163, share_count: 387229, duration_sec: 237, prototype: "复测回访/悬念追踪", desc: "时隔一年再测，真的变好了吗？ #老爸评测", share_url: "https://www.douyin.com/video/7713917976264685427" },
+      { creator: "老爸评测", publish_date: "2026-09-11 10:00", digg_count: 203176, comment_count: 3832, collect_count: 21321, share_count: 29927, duration_sec: 190, prototype: "实用技能/避坑教程", desc: "都是蚕丝被，有人说好有人踩坑，问题出在哪？ #换季 #被子 #床品 #虚假宣传 #老爸评测", share_url: "https://www.douyin.com/video/7683794683377618239" },
+      { creator: "老爸评测", publish_date: "2026-11-12 10:00", digg_count: 161870, comment_count: 8014, collect_count: 10917, share_count: 239887, duration_sec: 139, prototype: "公共场景卫生实测", desc: "测完健身房器械，本以为瑜伽垫最脏，结果翻车的竟然是它？ #健身 #运动 #洁癖 #锻炼", share_url: "https://www.douyin.com/video/7706442409525185811" },
+      { creator: "老爸评测", publish_date: "2026-10-13 10:35", digg_count: 142127, comment_count: 1919, collect_count: 10790, share_count: 10162, duration_sec: 330, prototype: "反常识/家庭隐患", desc: "了不起的技术 | 发明502的真是天才？ 粘啥“不行”，粘肉第一名？#502 #医用胶水 #了不起的技术 #真正的了不起都在生活里 #老爸评测", share_url: "https://www.douyin.com/video/7695967817518107919" },
+      { creator: "老爸评测", publish_date: "2026-11-24 11:17", digg_count: 124563, comment_count: 7287, collect_count: 7940, share_count: 22177, duration_sec: 496, prototype: "复测回访/悬念追踪", desc: "【起于微声 EP01｜包书皮，故事由此开端】 十年过去了，你给孩子买的包书皮还有毒吗？#老爸评测 #包书皮 #AI浪潮计划 #抖音AI创作大赛 #回忆杀", share_url: "https://www.douyin.com/video/7711571960018308367" },
+      { creator: "老爸评测", publish_date: "2026-10-07 16:30", digg_count: 119134, comment_count: 4530, collect_count: 23932, share_count: 7282, duration_sec: 247, prototype: "痛点种草测评", desc: "断崖式衰老的真相是...... #olay超红瓶#面霜推荐#老爸抽检", share_url: "https://www.douyin.com/video/7691573548791516416" },
+      { creator: "老爸评测", publish_date: "2026-10-05 10:00", digg_count: 115969, comment_count: 1698, collect_count: 8205, share_count: 30900, duration_sec: 188, prototype: "反常识/家庭隐患", desc: "天然的就一定是安全的吗？ #手绘 #人体彩绘 #老爸评测", share_url: "https://www.douyin.com/video/7691205127633489206" },
+      { creator: "老爸评测", publish_date: "2026-09-28 10:00", digg_count: 104357, comment_count: 4506, collect_count: 10506, share_count: 119978, duration_sec: 231, prototype: "公共场景卫生实测", desc: "卧底多家连锁酒店，“一客一换” 真的能做到吗？ #旅游 #酒店 #卫生 #国庆 #老爸评测", share_url: "https://www.douyin.com/video/7690138204267138304" }
+    ].map(t => ({
+      ...t,
+      share_ratio: +(t.share_count / t.digg_count * 100).toFixed(1),
+      collect_ratio: +(t.collect_count / t.digg_count * 100).toFixed(1),
+    }));
+
+    const IDEAS = [
+      { id: 1, title: "测完办公室/工位 5 样东西，本以为键盘最脏，结果翻车的竟然是它？", formula: "公共场景卫生暗访 + 反常识预期违背", ref: "老爸评测《健身房器械》(转赞比 148.2%)", cost: "中等成本", lever: "高转发裂变", hook: "用 ATP 荧光菌落检测仪实测键盘、鼠标、饮水机出水口、工位杯垫、门把手，结尾揭晓“最意想不到的冠军”并给 10 秒清理法。" },
+      { id: 2, title: "春节/小长假前必看：连住 5 家热门平价连锁酒店，隐形卫生雷区排行", formula: "节前时间节点 + 公共场景暗访", ref: "老爸评测《连锁酒店一客一换》(转赞比 115.0%)", cost: "中等成本", lever: "高转发裂变", hook: "提前 5 天卡节假日节点发；紫外线灯+检测棉签测烧水壶、吹风机滤网、花洒、遥控器，顺带给“自带一次性四件套避坑清单”。" },
+      { id: 3, title: "奶茶店/便利店冰块到底有多脏？我花 200 块买了 8 家回来实测", formula: "高频消费场景 + 卫生安全焦虑", ref: "亿点点《泳池有多少尿》(109.9W赞)", cost: "中等成本", lever: "高转发裂变", hook: "选全国连锁高频品牌，用菌落测试片培养 48 小时拍延时对比画面，绝不点名拉踩，重点教观众“去冰/少冰怎么点更稳”。" },
+      { id: 4, title: "外卖餐盒装热汤会析出微塑料吗？把 6 种常见外卖盒倒进 95℃ 开水实测", formula: "高频日常安全 + 直观可视化实验", ref: "老爸评测《天然的一定安全吗》+ 亿点点实验风", cost: "低成本", lever: "高转发裂变", hook: "聚焦 PP5/PS6/纸碗淋膜标识，教观众 3 秒看盒底三角形数字，哪些能进微波炉、哪些遇高温直接变形变味。" },
+      { id: 5, title: "家里长辈最爱的 5 种“省钱习惯”，测完我连夜帮我妈全扔了", formula: "发给长辈看的家庭隐患合集", ref: "亿点点《长辈泡的药酒》(转赞比 55.7%)", cost: "低成本", lever: "高转发裂变", hook: "切入发霉木筷子、反复用的塑料油壶、涂层脱落不粘锅、隔夜切开水果、受潮干货，每项 15 秒实测数据+平替建议，年轻人疯狂转发到家庭群。" },
+      { id: 6, title: "9.9 元 vs 99 元 vs 399 元：拆开 3 条网红“纯棉/石墨烯”秋裤，差距惊呆我", formula: "价格梯队暴力拆解 + 换季刚需", ref: "老爸评测《蚕丝被踩坑》(20.3W赞)", cost: "低成本", lever: "高收藏实用", hook: "火烧纤维+透气透湿实测+洗 5 次起球对比，直击“花大价钱买智商税”痛点，给出吊牌成分表 3 秒识别口诀。" },
+      { id: 7, title: "超市小白买牛奶/酸奶/酱油，学会看这 3 行字，少踩 90% 科技与狠活", formula: "75 秒极简避坑教程（高收藏短平快）", ref: "老爸评测《菜市场挑蔬菜》(75秒 · 藏赞比 42.4%)", cost: "低成本", lever: "高收藏实用", hook: "节奏控制在 60-90 秒！超市货架实拍对比配料表与执行标准号（GB/T），一镜到底讲透 3 个核心判断点，专攻高完播+高收藏。" },
+      { id: 8, title: "高蛋白早餐 vs 碳水早餐连吃 14 天！精力、体脂和下午犯困差别有多大？", formula: "低成本真人 14 天对照实验", ref: "亿点点《高糖VS戒糖14天》(177.5W赞 · 73.5W转)", cost: "长周期", lever: "高转发裂变", hook: "复刻亿点点“对照实验”结构但零大制作门槛！记录每天精力、体脂、下午困倦打卡，真实记录比讲道理更有说服力。" },
+      { id: 9, title: "每天早睡 1 小时坚持 14 天 vs 每天熬夜到 1 点，皮肤和黑眼圈真实对比", formula: "情绪痛点 + 14 天可视化对照", ref: "亿点点《戒糖14天》+ 老爸《断崖式衰老》", cost: "长周期", lever: "高评论争议", hook: "直击打工人“熬夜垮脸”焦虑，用同一灯光/同一焦段每天拍高清皮肤特写，不卖货纯记录，评论区必然炸锅晒作息。" },
+      { id: 10, title: "把 10 款全网最火的“智商税/神器”买回来，暴力实测谁在吹牛？", formula: "合集快节奏打假/拔草", ref: "老爸评测拆穿虚假宣传基因", cost: "低成本", lever: "高评论争议", hook: "防蓝光眼镜、除螨喷雾、网红剥蒜器、迷你洗衣机。1 条视频测 5 个，每款 20 秒直接给“红黑榜结论”，信息密度拉满。" },
+      { id: 11, title: "我把一年前爆火的那几款“网红爆品”重新买回来测了一遍，翻车了吗？", formula: "时隔一年复测/回访悬念 IP", ref: "老爸评测《时隔一年再测》(转赞比 148.7%)", cost: "低成本", lever: "高转发裂变", hook: "做成固定栏目《一年后再测 EP01》！对比品牌“刚火时用料 vs 爆红一年后是否减配降质”，自带强烈悬念和追更属性。" },
+      { id: 12, title: "“0糖/0脂/0添加”真的更健康吗？我拿 12 瓶网红饮料算完热量惊呆了", formula: "反常识认知刷新（打破标签执念）", ref: "老爸评测《天然的就一定安全吗》(11.6W赞)", cost: "低成本", lever: "高收藏实用", hook: "用白砂糖实物称重堆在每瓶饮料前面！把营养成分表里冰冷的碳水克数翻译成肉眼可见的方糖块数，视觉记忆点极强。" },
+      { id: 13, title: "手机/耳机/充电宝里的“隐形陷阱”：百元快充和原装快充拆开差在哪？", formula: "日常小物硬核拆解", ref: "老爸评测《发明502的真是天才》(14.2W赞)", cost: "低成本", lever: "高收藏实用", hook: "切开内部主板看元器件、用功率计测真实快充曲线与发热量，顺带科普劣质充电头伤电池与安全隐患。" },
+      { id: 14, title: "租房党避坑实测：这 5 个被吹爆的“几十块租房神器”，哪几个买完就吃灰？", formula: "精准人群场景 + 省钱避坑", ref: "老爸评测《菜市场小白》人群精准切口", cost: "低成本", lever: "高收藏实用", hook: "切入刚毕业/独居人群，实测免打孔置物架承重、隔音棉真实分贝降噪效果、遮光帘透光度，用分贝仪/拉力计给直观数据。" },
+      { id: 15, title: "3 分钟教会你看懂任何商品的“水军差评”和“真实差评”，买啥都不被坑", formula: "万能避坑方法论（低成本高收藏）", ref: "亿点点《3分钟教会你》+ 老爸避坑指南", cost: "低成本", lever: "高收藏实用", hook: "直接教挑商品的底层能力：查执行标准、看详情页隐藏小字、辨别真实追评，收藏率极高且自带人设权威感。" }
+    ];
+
+    let activeProto = "all";
+
+    function fmtNum(n) {
+      return n >= 10000 ? (n / 10000).toFixed(1) + "W" : n.toLocaleString("zh-CN");
+    }
+    function fmtDur(s) {
+      const m = Math.floor(s / 60), sec = s % 60;
+      return m > 0 ? `${m}分${String(sec).padStart(2, "0")}秒` : `${sec}秒`;
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", isDark ? "light" : "dark");
+      document.getElementById("theme-btn").textContent = isDark ? "🌙 深色" : "☀️ 浅色";
+    }
+
+    function switchTab(tab) {
+      const ov = document.getElementById("view-overview");
+      const id = document.getElementById("view-ideas");
+      const b1 = document.getElementById("tab-overview");
+      const b2 = document.getElementById("tab-ideas");
+      if (tab === "overview") {
+        ov.classList.remove("hidden"); id.classList.add("hidden");
+        b1.classList.add("btn-primary"); b2.classList.remove("btn-primary");
+      } else {
+        ov.classList.add("hidden"); id.classList.remove("hidden");
+        b2.classList.add("btn-primary"); b1.classList.remove("btn-primary");
+      }
+    }
+
+    function initProtoSelect() {
+      const sel = document.getElementById("filter-proto");
+      const counts = {};
+      TOPICS.forEach(t => counts[t.prototype] = (counts[t.prototype] || 0) + 1);
+      Object.entries(counts).sort((a, b) => b[1] - a[1]).forEach(([p, c]) => {
+        const opt = document.createElement("option");
+        opt.value = p; opt.textContent = `${p} (${c})`;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderPrototypeBars() {
+      const container = document.getElementById("prototype-bars");
+      const map = {};
+      TOPICS.forEach(t => {
+        if (!map[t.prototype]) map[t.prototype] = { count: 0, likes: 0, shares: [] };
+        map[t.prototype].count++;
+        map[t.prototype].likes += t.digg_count;
+        map[t.prototype].shares.push(t.share_ratio);
+      });
+      const entries = Object.entries(map).sort((a, b) => b[1].count - a[1].count);
+      const maxC = Math.max(...entries.map(e => e[1].count));
+      const vars = ["--c1", "--c2", "--c3", "--c4", "--c5", "--c6"];
+      container.innerHTML = entries.map(([proto, info], i) => {
+        const pct = Math.round(info.count / maxC * 100);
+        const avgS = (info.shares.reduce((a, b) => a + b, 0) / info.count).toFixed(1);
+        const avgL = fmtNum(Math.round(info.likes / info.count));
+        return `
+          <button onclick="selectProto('${proto}')" class="proto-btn ${activeProto === proto ? 'active' : ''}">
+            <div class="proto-top">
+              <strong>${proto}</strong>
+              <span class="muted">${info.count} 条 · 均赞 ${avgL} · 均转赞比 ${avgS}%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:var(${vars[i % vars.length]})"></div></div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectProto(proto) {
+      activeProto = activeProto === proto ? "all" : proto;
+      document.getElementById("filter-proto").value = activeProto;
+      renderPrototypeBars();
+      renderTable();
+    }
+
+    function renderScatter() {
+      const W = 540, H = 260, padL = 44, padR = 20, padT = 18, padB = 36, maxX = 160, maxY = 48;
+      const sx = x => padL + (Math.min(x, maxX) / maxX) * (W - padL - padR);
+      const sy = y => H - padB - (Math.min(y, maxY) / maxY) * (H - padT - padB);
+      const sr = likes => Math.max(6, Math.min(20, Math.sqrt(likes / 10000) * 1.05));
+      let grid = "";
+      [0, 40, 80, 120, 160].forEach(x => {
+        const px = sx(x);
+        grid += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${H - padB}" stroke="var(--border)" stroke-dasharray="3,3" />`;
+        grid += `<text x="${px}" y="${H - padB + 16}" text-anchor="middle" fill="var(--muted)" font-size="12">${x}%</text>`;
+      });
+      [0, 15, 30, 45].forEach(y => {
+        const py = sy(y);
+        grid += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="var(--border)" stroke-dasharray="3,3" />`;
+        grid += `<text x="${padL - 8}" y="${py + 4}" text-anchor="end" fill="var(--muted)" font-size="12">${y}%</text>`;
+      });
+      const dots = TOPICS.map((t, i) => {
+        const color = t.creator === "亿点点不一样" ? "var(--c1)" : "var(--c2)";
+        return `<circle cx="${sx(t.share_ratio)}" cy="${sy(t.collect_ratio)}" r="${sr(t.digg_count)}" fill="${color}" fill-opacity="0.72" stroke="${color}" stroke-width="1.5" style="cursor:pointer" onmouseenter="showTip(${i})" onclick="showTip(${i})" />`;
+      }).join("");
+      document.getElementById("scatter-container").innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+          ${grid}
+          <text x="${W / 2 + 12}" y="${H - 4}" text-anchor="middle" fill="var(--muted)" font-size="12">转赞比（转发 / 点赞 · 裂变力）→</text>
+          <text x="12" y="${H / 2}" text-anchor="middle" fill="var(--muted)" font-size="12" transform="rotate(-90 12 ${H / 2})">藏赞比（实用性）</text>
+          ${dots}
+        </svg>
+      `;
+    }
+
+    function showTip(i) {
+      const t = TOPICS[i];
+      const shortTitle = t.desc.split("#")[0].trim().slice(0, 46);
+      document.getElementById("scatter-tooltip").innerHTML = `
+        <strong>[${t.creator}]</strong>
+        <span>${shortTitle}</span>
+        <span class="muted">赞 ${fmtNum(t.digg_count)} · 转赞比 <strong style="color:var(--fg)">${t.share_ratio}%</strong> · 藏赞比 <strong style="color:var(--fg)">${t.collect_ratio}%</strong></span>
+      `;
+    }
+
+    function renderTable() {
+      const creator = document.getElementById("filter-creator").value;
+      const proto = document.getElementById("filter-proto").value;
+      const sortBy = document.getElementById("sort-by").value;
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      activeProto = proto;
+      renderPrototypeBars();
+
+      let list = TOPICS.filter(t => {
+        if (creator !== "all" && t.creator !== creator) return false;
+        if (proto !== "all" && t.prototype !== proto) return false;
+        if (q && !t.desc.toLowerCase().includes(q) && !t.prototype.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      list.sort((a, b) => sortBy === "publish_date" ? b.publish_date.localeCompare(a.publish_date) : b[sortBy] - a[sortBy]);
+      document.getElementById("result-count").textContent = `当前显示 ${list.length} 条 / 共 17 条 10W+ 爆款选题`;
+
+      const tbody = document.getElementById("topics-tbody");
+      const mcards = document.getElementById("mobile-cards");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:28px" class="muted">没有符合筛选条件的选题</td></tr>`;
+        mcards.innerHTML = `<div class="muted" style="text-align:center;padding:20px">没有符合筛选条件的选题</div>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(t => {
+        const c = t.creator === "亿点点不一样" ? "var(--c1)" : "var(--c2)";
+        return `
+          <tr>
+            <td style="white-space:nowrap">
+              <div><span class="dot" style="background:${c}"></span><strong>${t.creator}</strong></div>
+              <div style="margin-top:5px"><span class="pill">${t.prototype}</span></div>
+            </td>
+            <td style="max-width:420px">
+              <a class="title-link" href="${t.share_url}" target="_blank" rel="noopener noreferrer">${t.desc}</a>
+              <div class="text-xs muted">时长：${fmtDur(t.duration_sec)} · <a href="${t.share_url}" target="_blank" rel="noopener noreferrer">查看抖音原视频 ↗</a></div>
+            </td>
+            <td class="muted" style="white-space:nowrap">${t.publish_date.slice(0, 10)}</td>
+            <td class="num"><strong>${fmtNum(t.digg_count)}</strong></td>
+            <td class="num muted">${fmtNum(t.comment_count)}</td>
+            <td class="num">
+              <div>${fmtNum(t.collect_count)}</div>
+              <div class="text-xs ${t.collect_ratio >= 14 ? 'collect-metric' : 'muted'}">${t.collect_ratio}%</div>
+            </td>
+            <td class="num">
+              <div>${fmtNum(t.share_count)}</div>
+              <div class="text-xs ${t.share_ratio >= 50 ? 'hot-metric' : 'muted'}">${t.share_ratio}%</div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      mcards.innerHTML = list.map(t => {
+        const c = t.creator === "亿点点不一样" ? "var(--c1)" : "var(--c2)";
+        return `
+          <div class="m-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap">
+              <span><span class="dot" style="background:${c}"></span><strong>${t.creator}</strong></span>
+              <span class="pill">${t.prototype}</span>
+            </div>
+            <a class="title-link" href="${t.share_url}" target="_blank" rel="noopener noreferrer">${t.desc}</a>
+            <div class="text-xs muted">${t.publish_date.slice(0, 10)} · 时长 ${fmtDur(t.duration_sec)} · <a href="${t.share_url}" target="_blank" rel="noopener noreferrer">原视频 ↗</a></div>
+            <div class="m-stats">
+              <div><div class="muted">点赞</div><strong>${fmtNum(t.digg_count)}</strong></div>
+              <div><div class="muted">评论</div>${fmtNum(t.comment_count)}</div>
+              <div><div class="muted">收藏</div>${fmtNum(t.collect_count)}<div class="${t.collect_ratio >= 14 ? 'collect-metric' : 'muted'}">${t.collect_ratio}%</div></div>
+              <div><div class="muted">转发</div>${fmtNum(t.share_count)}<div class="${t.share_ratio >= 50 ? 'hot-metric' : 'muted'}">${t.share_ratio}%</div></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function resetFilters() {
+      document.getElementById("filter-creator").value = "all";
+      document.getElementById("filter-proto").value = "all";
+      document.getElementById("sort-by").value = "digg_count";
+      document.getElementById("search-input").value = "";
+      activeProto = "all";
+      renderTable();
+    }
+
+    function renderIdeas() {
+      const costF = document.getElementById("idea-cost-filter").value;
+      const leverF = document.getElementById("idea-lever-filter").value;
+      const list = IDEAS.filter(x => (costF === "all" || x.cost === costF) && (leverF === "all" || x.lever === leverF));
+      document.getElementById("ideas-grid").innerHTML = list.map(x => `
+        <article class="idea-card">
+          <div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span class="pill">#${String(x.id).padStart(2, "0")} ${x.cost}</span>
+              <span class="pill">${x.lever}</span>
+            </div>
+            <div class="idea-title">${x.title}</div>
+            <div class="text-xs muted" style="line-height:1.6">${x.hook}</div>
+          </div>
+          <div class="idea-meta">
+            <div><strong style="color:var(--fg)">复用公式：</strong>${x.formula}</div>
+            <div><strong style="color:var(--fg)">对标爆款：</strong>${x.ref}</div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    initProtoSelect();
+    renderScatter();
+    renderTable();
+    renderIdeas();
+  </script>
+</body>
+</html>
